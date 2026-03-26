@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Adventure! 🎮</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky: #1a1a2e;
+  --card: #16213e;
+  --card2: #0f3460;
+  --yellow: #ffd60a;
+  --green: #06d6a0;
+  --red: #ef476f;
+  --blue: #118ab2;
+  --purple: #9b5de5;
+  --orange: #fb8500;
+  --white: #f0f4ff;
+  --muted: #8899bb;
+  --radius: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--sky);
+  font-family: 'Nunito', sans-serif;
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* STARS BG */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 80%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 20% 85%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 75%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(2px 2px at 90% 15%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 45%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(2px 2px at 75% 55%, rgba(255,255,255,0.2) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 20px 16px 60px; }
+
+/* HEADER */
+.hero {
+  text-align: center;
+  padding: 30px 0 20px;
+}
+.hero h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2.2rem, 7vw, 3.5rem);
+  color: var(--yellow);
+  text-shadow: 0 4px 20px rgba(255,214,10,0.4), 4px 4px 0 rgba(0,0,0,0.3);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+.hero p {
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.teacher-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card2);
+  border: 2px solid var(--blue);
+  border-radius: 50px;
+  padding: 10px 20px;
+  margin: 14px auto 0;
+  font-size: 0.9rem;
+  color: var(--white);
+  font-weight: 700;
+}
+.teacher-bubble .ava { font-size: 1.6rem; }
+
+/* NAV PILLS */
+.nav {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+.nav-btn {
+  background: var(--card);
+  border: 2px solid transparent;
+  color: var(--muted);
+  padding: 10px 18px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-btn.active, .nav-btn:hover {
+  background: var(--yellow);
+  color: #000;
+  border-color: var(--yellow);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255,214,10,0.3);
+}
+
+/* SECTIONS */
+.section { display: none; animation: fadeIn 0.3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  border: 2px solid rgba(255,255,255,0.05);
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.card.yellow::before { background: var(--yellow); }
+.card.green::before { background: var(--green); }
+.card.blue::before { background: var(--blue); }
+.card.purple::before { background: var(--purple); }
+.card.orange::before { background: var(--orange); }
+.card.red::before { background: var(--red); }
+
+.card-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title.yellow { color: var(--yellow); }
+.card-title.green { color: var(--green); }
+.card-title.blue { color: var(--blue); }
+.card-title.purple { color: var(--purple); }
+.card-title.orange { color: var(--orange); }
+.card-title.red { color: var(--red); }
+
+.explain {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #c0cce0;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.explain strong { color: var(--yellow); }
+.explain em { color: var(--green); font-style: normal; font-weight: 800; }
+.explain .red { color: var(--red); font-weight: 800; }
+
+/* ─── SECTION 1: WHAT IS A BIT ─── */
+.lightswitch-demo {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.ls-item {
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.ls-item:hover { transform: scale(1.05); }
+.ls-bulb {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  transition: all 0.3s;
+  border: 4px solid transparent;
+}
+.ls-bulb.off {
+  background: #1e2a3a;
+  border-color: #2a3a50;
+  filter: grayscale(1) brightness(0.4);
+}
+.ls-bulb.on {
+  background: radial-gradient(circle, #fff9c4, #ffd60a);
+  border-color: var(--yellow);
+  box-shadow: 0 0 30px rgba(255,214,10,0.7), 0 0 60px rgba(255,214,10,0.3);
+  filter: none;
+}
+.ls-label { font-family: 'Fredoka One', cursive; font-size: 1.4rem; }
+.ls-label.off { color: var(--muted); }
+.ls-label.on { color: var(--yellow); }
+.ls-val {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2.5rem;
+  margin-top: 4px;
+}
+.ls-val.off { color: var(--red); }
+.ls-val.on { color: var(--green); }
+
+.bit-fact {
+  background: var(--card2);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 10px 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.bit-fact .icon { font-size: 1.8rem; flex-shrink: 0; }
+.bit-fact .txt { color: #c0cce0; }
+.bit-fact .txt strong { color: var(--white); }
+
+/* ─── SECTION 2: THE BOXES ─── */
+.boxes-demo {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.box-unit { text-align: center; }
+.box-prize {
+  font-size: 0.75rem;
+  color: var(--orange);
+  font-weight: 800;
+  margin-bottom: 4px;
+  font-family: 'Fredoka One', cursive;
+}
+.box-pow {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.box {
+  width: 60px; height: 60px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 2rem;
+  border: 3px solid;
+  cursor: pointer;
+  transition: all 0.25s;
+  user-select: none;
+}
+.box.zero {
+  background: #0e1829;
+  border-color: #2a3a55;
+  color: var(--muted);
+}
+.box.one {
+  background: linear-gradient(135deg, #0f4c2a, #06d6a0);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(6,214,160,0.4);
+  transform: scale(1.05);
+}
+.box-contrib {
+  font-size: 0.72rem;
+  color: var(--green);
+  font-weight: 800;
+  margin-top: 5px;
+  min-height: 16px;
+}
+
+.big-result {
+  text-align: center;
+  background: var(--card2);
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 14px;
+}
+.big-result .formula {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 700;
+  word-break: break-all;
+  line-height: 2;
+  min-height: 28px;
+}
+.big-result .formula span.active { color: var(--green); }
+.big-result .answer {
+  font-family: 'Fredoka One', cursive;
+  font-size: 3.5rem;
+  color: var(--yellow);
+  text-shadow: 0 0 20px rgba(255,214,10,0.5);
+  line-height: 1;
+  margin: 8px 0 4px;
+}
+.big-result .answer-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+
+/* ─── SECTION 3: COUNTING STORY ─── */
+.counter-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+}
+.count-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.count-row:hover { border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); }
+.count-row.highlight {
+  background: rgba(255,214,10,0.1);
+  border-color: var(--yellow);
+}
+.count-row.carry-moment {
+  background: rgba(239,71,111,0.12);
+  border-color: var(--red);
+}
+.count-row .dec-num {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  color: var(--muted);
+  width: 30px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.count-row .arrow { color: var(--muted); flex-shrink: 0; font-size: 1.1rem; }
+.count-row .bins {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.mini-box {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  border: 2px solid;
+  transition: all 0.3s;
+}
+.mini-box.mzero { background: #0e1829; border-color: #2a3a55; color: var(--muted); }
+.mini-box.mone  { background: linear-gradient(135deg,#0f4c2a,#06d6a0); border-color:var(--green); color:#fff; box-shadow:0 0 10px rgba(6,214,160,0.3); }
+.count-row .tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.tag.carry-tag { background: rgba(239,71,111,0.2); color: var(--red); border: 1px solid var(--red); }
+.tag.start-tag { background: rgba(6,214,160,0.15); color: var(--green); border: 1px solid var(--green); }
+.tag.full-tag  { background: rgba(251,133,0,0.15); color: var(--orange); border: 1px solid var(--orange); }
+
+.carry-explainer {
+  background: linear-gradient(135deg, rgba(239,71,111,0.15), rgba(251,133,0,0.1));
+  border: 2px solid var(--red);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin: 14px 0;
+}
+.carry-explainer .title {
+  font-family: 'Fredoka One', cursive;
+  color: var(--red);
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+.carry-steps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.cs { text-align: center; }
+.cs .boxes-mini { display: flex; gap: 3px; justify-content: center; margin-bottom: 4px; }
+.cs .label { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+.cs-arrow { font-size: 1.5rem; color: var(--muted); }
+
+/* ─── SECTION 4: PRIZE BOXES ─── */
+.prize-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.prize-box {
+  text-align: center;
+  background: var(--card2);
+  border-radius: 14px;
+  padding: 14px 10px;
+  min-width: 70px;
+  border: 2px solid rgba(255,255,255,0.05);
+  transition: transform 0.2s;
+}
+.prize-box:hover { transform: translateY(-4px); }
+.prize-box .pos { font-size: 0.65rem; color: var(--muted); font-weight: 800; margin-bottom: 4px; }
+.prize-box .pow { font-size: 0.8rem; color: var(--orange); font-weight: 800; margin-bottom: 6px; }
+.prize-box .prize-val {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.6rem;
+  color: var(--yellow);
+}
+.prize-box .prize-money { font-size: 0.7rem; color: var(--green); font-weight: 800; margin-top: 2px; }
+
+.prize-challenge {
+  background: var(--card2);
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 14px;
+}
+.prize-challenge .ch-title {
+  font-family: 'Fredoka One', cursive;
+  color: var(--yellow);
+  font-size: 1rem;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.ch-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ch-box {
+  text-align: center;
+}
+.ch-box .ch-prize { font-size: 0.7rem; color: var(--orange); font-weight: 800; margin-bottom: 3px; }
+.ch-btn {
+  width: 54px; height: 54px;
+  border-radius: 12px;
+  border: 3px solid #2a3a55;
+  background: #0e1829;
+  color: var(--muted);
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.ch-btn.on {
+  background: linear-gradient(135deg, #0f4c2a, #06d6a0);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(6,214,160,0.5);
+  transform: scale(1.08);
+}
+.ch-box .ch-add { font-size: 0.7rem; color: var(--green); font-weight: 800; margin-top: 4px; min-height: 14px; }
+
+.challenge-result {
+  text-align: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255,214,10,0.08);
+  border: 2px solid rgba(255,214,10,0.2);
+}
+.ch-formula { font-size: 0.82rem; color: var(--muted); font-weight: 700; min-height: 22px; word-break: break-all; }
+.ch-answer { font-family: 'Fredoka One', cursive; font-size: 2.8rem; color: var(--yellow); line-height: 1.1; }
+.ch-bin { font-size: 0.8rem; color: var(--green); font-weight: 800; margin-top: 2px; }
+
+/* ─── SECTION 5: LIVE COUNTER ─── */
+.counter-machine {
+  text-align: center;
+  margin: 10px 0;
+}
+.machine-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.m-col { text-align: center; }
+.m-label { font-size: 0.65rem; color: var(--orange); font-weight: 800; margin-bottom: 4px; font-family: 'Fredoka One', cursive; }
+.m-pow { font-size: 0.65rem; color: var(--muted); margin-bottom: 4px; }
+.m-box {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.8rem;
+  border: 3px solid;
+  transition: all 0.2s;
+}
+.m-box.mzero { background: #0e1829; border-color: #2a3a55; color: #2a3a55; }
+.m-box.mone { background: linear-gradient(135deg,#0f4c2a,#06d6a0); border-color:var(--green); color:#fff; box-shadow:0 0 16px rgba(6,214,160,0.4); }
+.m-box.flash { animation: flash 0.3s ease; }
+@keyframes flash { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+
+.counter-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.cbtn {
+  padding: 14px 28px;
+  border-radius: 50px;
+  border: none;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cbtn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+.cbtn.plus { background: var(--green); color: #000; }
+.cbtn.minus { background: var(--red); color: #fff; }
+.cbtn.reset { background: var(--card2); color: var(--muted); border: 2px solid var(--muted); }
+
+.counter-display {
+  background: #0a0f1e;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 10px 0;
+  border: 2px solid rgba(255,255,255,0.05);
+}
+.cd-dec { font-family: 'Fredoka One', cursive; font-size: 3rem; color: var(--yellow); line-height: 1; }
+.cd-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; margin-top: 4px; }
+.cd-msg { font-size: 0.85rem; color: var(--orange); font-weight: 800; margin-top: 8px; min-height: 22px; }
+
+/* ─── SECTION 6: QUIZ ─── */
+.quiz-teacher {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.qt-ava { font-size: 2.5rem; flex-shrink: 0; }
+.qt-bubble {
+  background: var(--card2);
+  border-radius: 0 16px 16px 16px;
+  padding: 14px 18px;
+  position: relative;
+  flex: 1;
+}
+.qt-bubble::before {
+  content: '';
+  position: absolute;
+  left: -10px; top: 14px;
+  border: 10px solid transparent;
+  border-right-color: var(--card2);
+  border-left: 0;
+}
+.qt-q {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.15rem;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.qt-hint { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+.qt-display {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2.5rem;
+  color: var(--yellow);
+  text-align: center;
+  letter-spacing: 8px;
+  margin: 14px 0;
+  text-shadow: 0 0 20px rgba(255,214,10,0.3);
+}
+.quiz-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.qopt {
+  padding: 18px 10px;
+  border-radius: 14px;
+  border: 3px solid rgba(255,255,255,0.08);
+  background: var(--card2);
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem;
+  cursor: pointer;
+  text-align: center;
+  color: var(--white);
+  transition: all 0.2s;
+}
+.qopt:hover { border-color: var(--yellow); color: var(--yellow); transform: scale(1.03); }
+.qopt.correct { border-color: var(--green); background: rgba(6,214,160,0.15); color: var(--green); }
+.qopt.wrong { border-color: var(--red); background: rgba(239,71,111,0.15); color: var(--red); }
+
+.feedback-box {
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-align: center;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.feedback-box.good { background: rgba(6,214,160,0.15); border: 2px solid var(--green); color: var(--green); }
+.feedback-box.bad  { background: rgba(239,71,111,0.15); border: 2px solid var(--red); color: var(--red); }
+.feedback-box.idle { background: var(--card2); border: 2px solid transparent; color: var(--muted); }
+
+.quiz-next-btn {
+  display: block;
+  margin: 14px auto 0;
+  padding: 14px 36px;
+  background: var(--yellow);
+  color: #000;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quiz-next-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255,214,10,0.4); }
+.score-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.score-strip .stars { color: var(--yellow); font-size: 1.1rem; }
+.score-strip .num { color: var(--muted); }
+.score-strip .num span { color: var(--orange); }
+
+/* PROGRESS BAR */
+.progress-bar {
+  background: #0e1829;
+  border-radius: 10px;
+  height: 8px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--yellow));
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+/* FUN FACTS TICKER */
+.fun-fact {
+  background: linear-gradient(135deg, var(--card2), #1a1a3e);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 10px 0;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.fun-fact .ff-icon { font-size: 1.5rem; flex-shrink: 0; }
+.fun-fact .ff-text { font-size: 0.88rem; color: #b0c0d8; font-weight: 700; line-height: 1.6; }
+.fun-fact .ff-text strong { color: var(--yellow); }
+
+/* RESPONSIVE */
+@media(max-width:480px) {
+  .quiz-opts { grid-template-columns: 1fr 1fr; }
+  .boxes-demo { gap: 6px; }
+  .box { width: 50px; height: 50px; font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>⚡ Binary Adventure!</h1>
+    <p>Learn how computers count with just 0 and 1</p>
+    <div class="teacher-bubble">
+      <span class="ava">🧑‍🏫</span>
+      <span>Hi! I'm Sensei Bot. Let's learn together! 🎮</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="show('s1',this)">💡 What's a Bit?</button>
+    <button class="nav-btn" onclick="show('s2',this)">📦 The Boxes</button>
+    <button class="nav-btn" onclick="show('s3',this)">🔢 Counting</button>
+    <button class="nav-btn" onclick="show('s4',this)">🎁 Prize Game</button>
+    <button class="nav-btn" onclick="show('s5',this)">⚙️ Machine</button>
+    <button class="nav-btn" onclick="show('s6',this)">🎯 Quiz!</button>
+  </div>
+
+  <!-- ══════════ SECTION 1: WHAT IS A BIT ══════════ -->
+  <div id="s1" class="section active">
+    <div class="card yellow">
+      <div class="card-title yellow">💡 What's a Bit?</div>
+      <p class="explain">
+        A computer's brain can only understand <strong>TWO things</strong>. 
+        Think of it like a light switch in your room — it can only be 
+        <em>ON</em> or <span class="red">OFF</span>. Nothing in between!
+      </p>
+      <p class="explain">
+        In computer language, we write: <strong>ON = 1</strong> and <strong>OFF = 0</strong>.<br>
+        This tiny piece of information (one 0 or one 1) is called a <strong>BIT</strong>! 🎯
+      </p>
+
+      <div class="lightswitch-demo" id="switchDemo">
+        <!-- built by JS -->
+      </div>
+      <p style="text-align:center; font-size:0.8rem; color:var(--muted); font-weight:700;">👆 Tap a bulb to turn it on or off!</p>
+    </div>
+
+    <div class="card green">
+      <div class="card-title green">🤔 Why only 0 and 1?</div>
+      <p class="explain">
+        Because electricity only has <strong>two states</strong> — 
+        either the wire has power flowing through it, or it doesn't!
+        Computers use millions of tiny switches called <strong>transistors</strong>. 
+        Each one is either ON or OFF.
+      </p>
+      <div class="bit-fact">
+        <span class="icon">🔌</span>
+        <div class="txt"><strong>HIGH voltage</strong> flowing through wire = <strong style="color:var(--green)">1</strong></div>
+      </div>
+      <div class="bit-fact">
+        <span class="icon">💤</span>
+        <div class="txt"><strong>LOW voltage / no power</strong> in wire = <strong style="color:var(--red)">0</strong></div>
+      </div>
+      <div class="bit-fact">
+        <span class="icon">🧠</span>
+        <div class="txt">A modern CPU has <strong>BILLIONS</strong> of these tiny switches! That's how it's so smart.</div>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-title blue">📏 The word "BIT"</div>
+      <p class="explain">
+        <strong>BIT</strong> = <strong>B</strong>inary dig<strong>IT</strong>. It's the smallest piece of information a computer can hold.
+        Just like a single letter is the smallest piece of writing!
+      </p>
+      <div class="fun-fact">
+        <span class="ff-icon">🤯</span>
+        <div class="ff-text">8 bits together = <strong>1 BYTE</strong>! Your phone photos are millions of bytes. A single emoji is usually 4 bytes = 32 bits!</div>
+      </div>
+      <div class="fun-fact">
+        <span class="ff-icon">🎮</span>
+        <div class="ff-text">When games say <strong>"64-bit"</strong>, it means the computer works with 64 boxes at once — which lets it handle HUGE numbers super fast!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 2: THE BOXES ══════════ -->
+  <div id="s2" class="section">
+    <div class="card yellow">
+      <div class="card-title yellow">📦 Each Box Holds ONE Digit</div>
+      <p class="explain">
+        Each box (bit) can ONLY hold <strong>0</strong> or <strong>1</strong>. 
+        Never "2", never "11". <em>Just one single digit!</em>
+      </p>
+      <p class="explain">
+        But here's the magic 🪄 — each box has a <strong>secret prize value</strong> based on its <em>position</em>!
+        The further LEFT a box is, the <strong>bigger its prize</strong>!
+      </p>
+      <div class="boxes-demo" id="boxesDemo"><!-- built by JS --></div>
+      <div class="big-result">
+        <div class="formula" id="boxFormula">Click the boxes above! ☝️</div>
+        <div class="answer" id="boxAnswer">0</div>
+        <div class="answer-label">← that's the decimal (10進数) value!</div>
+      </div>
+      <p style="text-align:center; margin-top:12px; font-size:0.8rem; color:var(--muted); font-weight:700;">👆 Click boxes to flip them! 1 = "count my prize!" · 0 = "ignore me!"</p>
+    </div>
+
+    <div class="card blue">
+      <div class="card-title blue">🎯 The Rule: Digit × Prize Value</div>
+      <p class="explain">
+        When a box shows <em>1</em>, it means <strong>"YES! Add my prize to the total!"</strong><br>
+        When a box shows <strong>0</strong>, it means <span class="red">"Nope, skip me!"</span>
+      </p>
+      <div class="fun-fact">
+        <span class="ff-icon">💡</span>
+        <div class="ff-text">
+          Box with <strong>1</strong> in position 3 → prize is <strong>8</strong> → adds 8 to total<br>
+          Box with <strong>0</strong> in position 3 → adds <strong>0</strong> (nothing)
+        </div>
+      </div>
+      <div class="fun-fact">
+        <span class="ff-icon">⚖️</span>
+        <div class="ff-text">
+          This is what your textbook calls <strong>桁の重み</strong> (digit weight)! 
+          The "weight" of each position. Left = heavier = bigger value!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 3: COUNTING ══════════ -->
+  <div id="s3" class="section">
+    <div class="card orange">
+      <div class="card-title orange">🔢 Counting in Binary — Step by Step!</div>
+      <p class="explain">
+        Let's count from 0 to 16. Watch what happens when all boxes get full! 
+        <strong>Click any row</strong> to highlight it and see what's special about it.
+      </p>
+      <div class="carry-explainer">
+        <div class="title">🚨 The Carry Rule (桁上がり)</div>
+        <p class="explain" style="margin:0 0 8px;">When a box hits 1 and you add 1 more:</p>
+        <div class="carry-steps" id="carrySteps"></div>
+      </div>
+      <div class="counter-visual" id="countVisual"></div>
+      <p style="font-size:0.8rem; color:var(--muted); font-weight:700; text-align:center; margin-top:8px;">🔴 Red rows = carry moment! · 🟡 Yellow = highlighted</p>
+    </div>
+
+    <div class="card purple">
+      <div class="card-title purple">📈 How Many Numbers Per Box Count?</div>
+      <p class="explain">See the pattern — each new box <strong>DOUBLES</strong> the maximum!</p>
+      <div id="maxTable" style="overflow-x:auto;"></div>
+      <div class="fun-fact" style="margin-top:14px;">
+        <span class="ff-icon">🎲</span>
+        <div class="ff-text">
+          With <strong>8 boxes (8-bit)</strong>, you can count from 0 to <strong>255</strong>. 
+          That's why old video games had health bars max at 255! 🎮
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 4: PRIZE GAME ══════════ -->
+  <div id="s4" class="section">
+    <div class="card green">
+      <div class="card-title green">🎁 The Prize Box Game</div>
+      <p class="explain">
+        Imagine 8 prize boxes in a row. Each box has a <strong>prize money</strong> inside. 
+        If you put a <em>1</em> in a box, you WIN that prize! 
+        If you put a <strong>0</strong>, you get nothing from that box.
+      </p>
+      <div class="prize-row" id="prizeRow"></div>
+      <p style="text-align:center; font-size:0.82rem; color:var(--muted); font-weight:700; margin: 0 0 14px;">The prizes DOUBLE as you go left: ¥1 → ¥2 → ¥4 → ¥8 → ¥16 → ¥32 → ¥64 → ¥128</p>
+    </div>
+
+    <div class="card purple">
+      <div class="card-title purple">🕹️ Pick your prizes!</div>
+      <div class="prize-challenge">
+        <div class="ch-title">Click boxes to claim prizes! 👇</div>
+        <div class="ch-boxes" id="chBoxes"></div>
+        <div class="challenge-result">
+          <div class="ch-formula" id="chFormula">No boxes selected yet!</div>
+          <div class="ch-answer" id="chAnswer">¥0</div>
+          <div class="ch-bin" id="chBin">Binary: 00000000</div>
+        </div>
+      </div>
+      <div class="fun-fact" style="margin-top:14px;">
+        <span class="ff-icon">🏆</span>
+        <div class="ff-text">
+          Try to make exactly <strong>¥42</strong>! Hint: 42 = 32 + 8 + 2. Which boxes do you need? Answer: <strong style="color:var(--green)">00101010</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 5: MACHINE ══════════ -->
+  <div id="s5" class="section">
+    <div class="card blue">
+      <div class="card-title blue">⚙️ The Binary Counting Machine</div>
+      <p class="explain">
+        Press <em>+1</em> to count up, or <em>-1</em> to count down!
+        Watch the boxes flip and <strong>carry over</strong> just like we learned!
+      </p>
+      <div class="counter-machine">
+        <div class="machine-boxes" id="machineBoxes"></div>
+        <div class="counter-display">
+          <div class="cd-dec" id="cdDec">0</div>
+          <div class="cd-label">10進数 (decimal)</div>
+          <div class="cd-msg" id="cdMsg">Press + to start counting! 👆</div>
+        </div>
+        <div class="counter-btns">
+          <button class="cbtn minus" onclick="machineCount(-1)">− 1</button>
+          <button class="cbtn reset" onclick="machineReset()">Reset</button>
+          <button class="cbtn plus" onclick="machineCount(1)">+ 1</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-title orange">🔍 Watch the Carry Happen!</div>
+      <p class="explain">
+        Try counting to <strong>4</strong>. You'll see:
+      </p>
+      <div class="fun-fact">
+        <span class="ff-icon">1️⃣</span>
+        <div class="ff-text">Start: <strong>000</strong> → add 1 → <strong>001</strong> (only right box flips)</div>
+      </div>
+      <div class="fun-fact">
+        <span class="ff-icon">2️⃣</span>
+        <div class="ff-text">Then: <strong>001</strong> → add 1 → <strong>010</strong> (right box full! resets, carries left)</div>
+      </div>
+      <div class="fun-fact">
+        <span class="ff-icon">3️⃣</span>
+        <div class="ff-text">Then: <strong>010</strong> → add 1 → <strong>011</strong> (right box flips again)</div>
+      </div>
+      <div class="fun-fact">
+        <span class="ff-icon">4️⃣</span>
+        <div class="ff-text">Then: <strong>011</strong> → add 1 → <strong>100</strong> (BOTH right boxes full! Both reset, new box opens!)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SECTION 6: QUIZ ══════════ -->
+  <div id="s6" class="section">
+    <div class="card red">
+      <div class="score-strip">
+        <div class="stars" id="quizStars">⭐⭐⭐⭐⭐</div>
+        <div class="num">Score: <span id="quizScore">0</span> / <span id="quizTotal">0</span></div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="quizProgress" style="width:0%"></div>
+      </div>
+      <div class="quiz-teacher">
+        <div class="qt-ava">🧑‍🏫</div>
+        <div class="qt-bubble">
+          <div class="qt-q" id="quizQText">Loading question...</div>
+          <div class="qt-hint" id="quizHint"></div>
+        </div>
+      </div>
+      <div class="qt-display" id="quizDisplay"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="feedback-box idle" id="quizFeedback">Pick an answer above! 👆</div>
+      <button class="quiz-next-btn" id="quizNextBtn" style="display:none" onclick="nextQ()">Next Question! →</button>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+// ══════════ S1: LIGHT SWITCHES ══════════
+const switchStates = [0,0,0];
+function buildSwitches() {
+  const c = document.getElementById('switchDemo');
+  c.innerHTML = '';
+  ['🌑','🌑','🌑'].forEach((_,i) => {
+    const on = switchStates[i];
+    const d = document.createElement('div');
+    d.className = 'ls-item';
+    d.onclick = () => { switchStates[i] ^= 1; buildSwitches(); };
+    d.innerHTML = `
+      <div class="ls-bulb ${on?'on':'off'}">${on?'💡':'💤'}</div>
+      <div class="ls-label ${on?'on':'off'}">${on?'ON':'OFF'}</div>
+      <div class="ls-val ${on?'on':'off'}">${on}</div>
+    `;
+    c.appendChild(d);
+  });
+}
+buildSwitches();
+
+// ══════════ S2: BOXES DEMO ══════════
+const boxWeights = [8,4,2,1];
+const boxState = [0,0,0,0];
+function buildBoxes() {
+  const c = document.getElementById('boxesDemo');
+  c.innerHTML = '';
+  boxWeights.forEach((w,i) => {
+    const on = boxState[i];
+    const col = document.createElement('div');
+    col.className = 'box-unit';
+    col.innerHTML = `
+      <div class="box-prize">🎁 Prize: ${w}</div>
+      <div class="box-pow">2<sup>${3-i}</sup> = ${w}</div>
+      <div class="box ${on?'one':'zero'}" onclick="toggleBox(${i})">${on}</div>
+      <div class="box-contrib">${on?'+'+w:''}</div>
+    `;
+    c.appendChild(col);
+  });
+  updateBoxResult();
+}
+function toggleBox(i) { boxState[i] ^= 1; buildBoxes(); }
+function updateBoxResult() {
+  const val = boxState.reduce((s,b,i)=>s+b*boxWeights[i],0);
+  const parts = boxState.map((b,i)=>b?`<span class="active">${b}×${boxWeights[i]}</span>`:`<span>${b}×${boxWeights[i]}</span>`);
+  document.getElementById('boxFormula').innerHTML = parts.join(' + ') + ' = ' + val;
+  document.getElementById('boxAnswer').textContent = val;
+}
+buildBoxes();
+
+// ══════════ S3: COUNTING VISUAL ══════════
+function buildCountVisual() {
+  const c = document.getElementById('countVisual');
+  c.innerHTML = '';
+  const rows = [];
+  for(let d=0;d<=16;d++) {
+    const bin = d.toString(2).padStart(5,'0');
+    const bits = bin.split('');
+    const isCarry = d>0 && d.toString(2).endsWith('0');
+    const isAll1 = d>0 && /^1+$/.test(d.toString(2));
+    rows.push({d,bits,isCarry,isAll1});
+  }
+  rows.forEach(({d,bits,isCarry,isAll1}) => {
+    const row = document.createElement('div');
+    row.className = `count-row${isCarry?' carry-moment':''}`;
+    row.onclick = function() {
+      document.querySelectorAll('.count-row').forEach(r=>r.classList.remove('highlight'));
+      this.classList.toggle('highlight');
+    };
+    let tagHtml = '';
+    if(d===0) tagHtml = `<span class="tag start-tag">Start!</span>`;
+    else if(isCarry) tagHtml = `<span class="tag carry-tag">🚨 Carry!</span>`;
+    else if(isAll1) tagHtml = `<span class="tag full-tag">All Full!</span>`;
+    row.innerHTML = `
+      <div class="dec-num">${d}</div>
+      <div class="arrow">→</div>
+      <div class="bins">${bits.map(b=>`<div class="mini-box ${b==='1'?'mone':'mzero'}">${b}</div>`).join('')}</div>
+      ${tagHtml}
+    `;
+    c.appendChild(row);
+  });
+}
+buildCountVisual();
+
+// Carry steps visual
+function buildCarrySteps() {
+  const c = document.getElementById('carrySteps');
+  const steps = [
+    { bits:'01', label:'01 (= 1)' },
+    { bits:'01+', label:'+1' },
+    { bits:'10', label:'10 (= 2)!' }
+  ];
+  c.innerHTML = `
+    <div class="cs"><div class="boxes-mini"><div class="mini-box mzero">0</div><div class="mini-box mone">1</div></div><div class="label">= 1</div></div>
+    <div class="cs-arrow">+1 →</div>
+    <div class="cs"><div class="boxes-mini"><div class="mini-box mzero">0</div><div class="mini-box mzero" style="border-color:var(--red);color:var(--red);">?</div></div><div class="label" style="color:var(--red);">Box full! 🚨</div></div>
+    <div class="cs-arrow">→</div>
+    <div class="cs"><div class="boxes-mini"><div class="mini-box mone">1</div><div class="mini-box mzero">0</div></div><div class="label" style="color:var(--green);">= 2 ✓</div></div>
+  `;
+}
+buildCarrySteps();
+
+// Max numbers table
+function buildMaxTable() {
+  const data = [1,2,3,4,8].map(n=>({boxes:n, max:Math.pow(2,n)-1, total:Math.pow(2,n)}));
+  let html = `<table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+    <thead><tr>
+      <th style="padding:10px;background:#0a0f1e;color:var(--orange);border-bottom:2px solid #2a3a55;">📦 Boxes</th>
+      <th style="padding:10px;background:#0a0f1e;color:var(--orange);border-bottom:2px solid #2a3a55;">Max Number</th>
+      <th style="padding:10px;background:#0a0f1e;color:var(--orange);border-bottom:2px solid #2a3a55;">Total Values</th>
+      <th style="padding:10px;background:#0a0f1e;color:var(--orange);border-bottom:2px solid #2a3a55;">Used for</th>
+    </tr></thead><tbody>`;
+  const uses = ['Simple', 'Counting','RGB color part','Nibble (half byte)','1 BYTE = 8 bits!'];
+  data.forEach(({boxes,max,total},i)=>{
+    html += `<tr style="border-bottom:1px solid #2a3a55;">
+      <td style="padding:10px;text-align:center;font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--yellow);">${boxes}</td>
+      <td style="padding:10px;text-align:center;font-weight:800;color:var(--green);">${max}</td>
+      <td style="padding:10px;text-align:center;color:var(--muted);font-weight:700;">${total}</td>
+      <td style="padding:10px;text-align:center;font-size:0.78rem;color:var(--blue);font-weight:700;">${uses[i]}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('maxTable').innerHTML = html;
+}
+buildMaxTable();
+
+// ══════════ S4: PRIZE GAME ══════════
+const prizes = [128,64,32,16,8,4,2,1];
+function buildPrizeRow() {
+  const c = document.getElementById('prizeRow');
+  c.innerHTML = prizes.map((p,i)=>`
+    <div class="prize-box">
+      <div class="pos">Pos ${7-i}</div>
+      <div class="pow">2<sup>${7-i}</sup></div>
+      <div class="prize-val">${p}</div>
+      <div class="prize-money">¥${p}</div>
+    </div>`).join('');
+}
+buildPrizeRow();
+
+const chState = new Array(8).fill(0);
+function buildChBoxes() {
+  const c = document.getElementById('chBoxes');
+  c.innerHTML = prizes.map((p,i)=>`
+    <div class="ch-box">
+      <div class="ch-prize">¥${p}</div>
+      <button class="ch-btn ${chState[i]?'on':''}" onclick="toggleCh(${i})">${chState[i]}</button>
+      <div class="ch-add">${chState[i]?'+¥'+p:''}</div>
+    </div>`).join('');
+  updateChResult();
+}
+function toggleCh(i) { chState[i] ^= 1; buildChBoxes(); }
+function updateChResult() {
+  const val = chState.reduce((s,b,i)=>s+b*prizes[i],0);
+  const parts = chState.map((b,i)=>b?`¥${prizes[i]}`:null).filter(v=>v);
+  document.getElementById('chFormula').textContent = parts.length ? parts.join(' + ') + ' = ¥'+val : 'No boxes selected yet!';
+  document.getElementById('chAnswer').textContent = '¥'+val;
+  document.getElementById('chBin').textContent = 'Binary: ' + chState.join('');
+}
+buildChBoxes();
+
+// ══════════ S5: MACHINE ══════════
+let machineVal = 0;
+const MBITS = 8;
+function buildMachine() {
+  const c = document.getElementById('machineBoxes');
+  c.innerHTML = '';
+  const bin = machineVal.toString(2).padStart(MBITS,'0').split('');
+  const ws = [128,64,32,16,8,4,2,1];
+  bin.forEach((b,i) => {
+    const col = document.createElement('div');
+    col.className = 'm-col';
+    col.id = `mb${i}`;
+    col.innerHTML = `
+      <div class="m-label">¥${ws[i]}</div>
+      <div class="m-pow">2<sup>${MBITS-1-i}</sup></div>
+      <div class="m-box ${b==='1'?'mone':'mzero'}" id="mbox${i}">${b}</div>
+    `;
+    c.appendChild(col);
+  });
+  document.getElementById('cdDec').textContent = machineVal;
+}
+function machineCount(delta) {
+  const prev = machineVal;
+  machineVal = Math.max(0, Math.min(255, machineVal + delta));
+  if(machineVal === prev) return;
+  const prevBin = prev.toString(2).padStart(MBITS,'0');
+  const newBin  = machineVal.toString(2).padStart(MBITS,'0');
+  buildMachine();
+  // Flash changed boxes
+  newBin.split('').forEach((b,i) => {
+    if(b !== prevBin[i]) {
+      const el = document.getElementById('mbox'+i);
+      if(el) { el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),300); }
+    }
+  });
+  const msgs = {
+    0:'Starting at zero! All boxes empty 📭',
+    1:'First box lit up! Just 1 🟢',
+    2:'Right box reset! Carried to left 🚨',
+    3:'Both right boxes on! 3 = 2+1',
+    4:'CARRY again! 4 = new box opens 🎉',
+    7:'All three right boxes full! Max for 3-bits',
+    8:'New box opened! 8 = 2×2×2×2 🤯',
+    15:'Four boxes all full! Max = 15',
+    16:'5 boxes needed now! 16 = 10000',
+    255:'MAX! All 8 boxes full = 255! 🏆',
+  };
+  document.getElementById('cdMsg').textContent = msgs[machineVal] || (delta>0 ? `Added 1! Now ${machineVal} 📈` : `Subtracted 1! Now ${machineVal} 📉`);
+}
+function machineReset() { machineVal = 0; buildMachine(); document.getElementById('cdMsg').textContent = 'Reset! Back to zero 🔄'; }
+buildMachine();
+
+// ══════════ S6: QUIZ ══════════
+let qIdx=0, qScore_=0, qAnswered=false;
+const allQs = [];
+
+function genQs() {
+  allQs.length = 0;
+  // bin → dec
+  [[1,1],[10,2],[11,3],[100,4],[101,5],[110,6],[111,7],[1000,8],[1010,10],[1111,15]].forEach(([bin,dec])=>{
+    const opts = new Set([dec]);
+    while(opts.size<4) opts.add(Math.floor(Math.random()*15)+1);
+    allQs.push({ type:'b2d', q:'What decimal number is this binary?', hint:'Hint: Add up the prize values of the lit boxes! 🎁', display:String(bin), answer:String(dec), opts:shuffle([...opts]).map(String) });
+  });
+  // dec → bin
+  [[2,'10'],[3,'11'],[4,'100'],[5,'101'],[6,'110'],[7,'111'],[8,'1000']].forEach(([dec,bin])=>{
+    const wrongDecs = [];
+    while(wrongDecs.length<3) { const w=Math.floor(Math.random()*9)+1; if(w!==dec&&!wrongDecs.includes(w)) wrongDecs.push(w); }
+    const opts = shuffle([dec,...wrongDecs]).map(n=>n.toString(2));
+    allQs.push({ type:'d2b', q:'What is this number in BINARY?', hint:'Hint: Which boxes do you need to fill? 📦', display:String(dec), answer:bin, opts });
+  });
+  // what is
+  allQs.push({type:'fact',q:"How many digits can ONE bit hold?",hint:'',display:'1 bit = ?',answer:'2 (0 or 1)',opts:shuffle(['2 (0 or 1)','10 digits','1 digit only','Unlimited'])});
+  allQs.push({type:'fact',q:"What happens when a box gets FULL (= 1) and you add 1 more?",hint:'Think piggy bank! 🐷',display:'1 + 1 = ?',answer:'Carry! Becomes 10',opts:shuffle(['Carry! Becomes 10','Stays as 1','Becomes 2','Error!'])});
+  shuffle(allQs);
+}
+
+function shuffle(a) { return [...a].sort(()=>Math.random()-0.5); }
+
+function renderQ() {
+  if(qIdx >= allQs.length) { endQuiz(); return; }
+  qAnswered = false;
+  const q = allQs[qIdx];
+  document.getElementById('quizQText').textContent = q.q;
+  document.getElementById('quizHint').textContent = q.hint;
+  document.getElementById('quizDisplay').textContent = q.display;
+  document.getElementById('quizFeedback').className = 'feedback-box idle';
+  document.getElementById('quizFeedback').textContent = 'Pick an answer above! 👆';
+  document.getElementById('quizNextBtn').style.display = 'none';
+  document.getElementById('quizProgress').style.width = (qIdx/allQs.length*100)+'%';
+  document.getElementById('quizTotal').textContent = allQs.length;
+  const optsDiv = document.getElementById('quizOpts');
+  optsDiv.innerHTML = '';
+  q.opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'qopt';
+    btn.textContent = opt;
+    btn.onclick = () => checkQ(opt, btn);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function checkQ(chosen, btn) {
+  if(qAnswered) return;
+  qAnswered = true;
+  const q = allQs[qIdx];
+  const correct = q.answer;
+  const isRight = chosen === correct;
+  if(isRight) qScore_++;
+  document.getElementById('quizScore').textContent = qScore_;
+  document.querySelectorAll('.qopt').forEach(b => {
+    if(b.textContent===correct) b.classList.add('correct');
+    else if(b===btn) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFeedback');
+  if(isRight) {
+    fb.className='feedback-box good';
+    const msgs = ['🎉 Amazing! You got it!','⭐ Correct! You\'re so smart!','🏆 Perfect! Keep going!','🎮 Yes!! That\'s right!','🌟 Brilliant! Well done!'];
+    fb.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+  } else {
+    fb.className='feedback-box bad';
+    fb.textContent = `❌ Not quite! The answer is: ${correct}`;
+  }
+  const stars = Math.round((qScore_/(qIdx+1))*5);
+  document.getElementById('quizStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(5-stars);
+  document.getElementById('quizNextBtn').style.display='block';
+}
+
+function nextQ() { qIdx++; renderQ(); }
+
+function endQuiz() {
+  document.getElementById('quizQText').textContent = '🎉 Quiz Complete!';
+  document.getElementById('quizHint').textContent = '';
+  document.getElementById('quizDisplay').textContent = `${qScore_}/${allQs.length}`;
+  document.getElementById('quizOpts').innerHTML = '';
+  document.getElementById('quizProgress').style.width='100%';
+  const pct = qScore_/allQs.length;
+  const fb = document.getElementById('quizFeedback');
+  fb.className = 'feedback-box good';
+  fb.textContent = pct>=0.8 ? '🏆 Excellent! You really understand binary!' : pct>=0.5 ? '👍 Good job! A little more practice and you\'ll be a pro!' : '💪 Keep studying! You\'re getting there!';
+  const btn = document.getElementById('quizNextBtn');
+  btn.style.display='block';
+  btn.textContent='🔄 Try Again!';
+  btn.onclick=()=>{ qIdx=0; qScore_=0; genQs(); btn.textContent='Next Question! →'; btn.onclick=nextQ; renderQ(); };
+}
+
+genQs();
+renderQ();
+
+// ══════════ TAB SWITCHING ══════════
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
